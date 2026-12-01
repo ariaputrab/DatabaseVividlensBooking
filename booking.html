@@ -2,95 +2,112 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Form Booking - VIVIDLENS GRADUATION</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking sesi foto wisuda | VividLens</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            -webkit-tap-highlight-color: transparent; 
-            background-color: #f8fafc;
-        }
-        input, select, textarea { font-size: 15px !important; }
-        @media (min-width: 640px) { input, select, textarea { font-size: 14px !important; } }
-        
-        input[type="date"], input[type="time"] {
-            color: #0f172a !important;
-            background-color: #ffffff !important;
-            -webkit-appearance: none;
-            appearance: none;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator {
-            opacity: 0.6;
-            cursor: pointer;
-        }
+        :root { --ink:#0F172A; --navy:#141B34; --bg:#F1F5FB; --line:#E2E8F0; --soft:#F8FAFC; --muted:#64748B; --blue:#2F5BEA; }
+        body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; color:var(--ink); background:var(--bg); -webkit-tap-highlight-color:transparent; }
+        .page { max-width:70rem; margin:0 auto; padding:1.5rem 1.1rem 2.5rem; }
+        .topcard { display:flex; align-items:center; gap:.9rem; padding:1rem 1.25rem; background:#fff; border:1px solid var(--line); border-radius:24px; box-shadow:0 8px 24px rgba(15,23,42,.04); }
+        .logo { width:2.9rem; height:2.9rem; display:grid; place-items:center; flex:none; color:#fff; font-size:1.1rem; background:var(--navy); border-radius:14px; }
+        .topcard b { display:block; font-size:1.1rem; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
+        .topcard span { font-size:.82rem; color:var(--muted); }
+        .banner { margin-top:1rem; padding:1.5rem 1.6rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; color:#fff; background:var(--navy); border-radius:24px; }
+        .banner h1 { font-size:clamp(1.3rem,4.5vw,1.6rem); font-weight:800; letter-spacing:-.02em; line-height:1.2; }
+        .banner p { margin-top:.4rem; max-width:34rem; font-size:.9rem; line-height:1.55; color:#CBD5E1; }
+        .pill { display:inline-flex; align-items:center; gap:.5rem; padding:.6rem .95rem; font-size:.82rem; font-weight:700; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:14px; }
+        .layout { margin-top:1.25rem; display:grid; gap:1.25rem; }
+        @media (min-width:900px) { .layout { grid-template-columns:1fr 21rem; align-items:start; } aside { position:sticky; top:1.25rem; } }
+        .step { margin-bottom:1.25rem; background:#fff; border:1px solid var(--line); border-radius:24px; box-shadow:0 8px 24px rgba(15,23,42,.04); }
+        .step > header { display:flex; align-items:center; gap:.8rem; padding:1.1rem 1.4rem; border-bottom:1px solid #EEF2F7; }
+        .step h2 { font-size:1.02rem; font-weight:700; }
+        .step small { margin-left:auto; font-size:.75rem; font-weight:600; color:var(--muted); }
+        .chip { width:2.3rem; height:2.3rem; display:grid; place-items:center; flex:none; font-size:.9rem; border-radius:12px; }
+        .c1 { color:#2F5BEA; background:#E8EEFF; } .c2 { color:#7C3AED; background:#F1E8FF; } .c3 { color:#15803D; background:#DCFCE7; } .c4 { color:#B45309; background:#FEF3C7; }
+        .body { padding:1.4rem; }
+        .grid2 { display:grid; gap:1rem; }
+        @media (min-width:560px) { .grid2 { grid-template-columns:1fr 1fr; } }
+        .f { margin-bottom:1rem; } .body > .f:last-child, .grid2 .f { margin-bottom:0; } .grid2 + .f, .f + .grid2 { margin-top:1rem; }
+        .f label, .lbl { display:block; margin-bottom:.4rem; font-size:.82rem; font-weight:600; color:#334155; }
+        .opt { font-weight:400; color:var(--muted); }
+        .f input, .f select { display:block; width:100%; min-height:3rem; padding:.7rem 1rem; font:inherit; font-size:1rem; color:var(--ink); background:var(--soft); border:1px solid var(--line); border-radius:14px; outline:none; -webkit-appearance:none; appearance:none; transition:border-color .15s, box-shadow .15s, background .15s; }
+        .f select { padding-right:2.5rem; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 1.1rem center; }
+        .f input::placeholder { color:#94A3B8; }
+        .f input:focus, .f select:focus { background:#fff; border-color:var(--ink); box-shadow:0 0 0 3px rgba(47,91,234,.16); }
+        .box { margin-top:1rem; padding:1rem; background:#EEF3FF; border:1px solid #DCE6FF; border-radius:16px; }
+        .box.hidden { display:none; }
+        .box label { display:block; margin-bottom:.5rem; font-size:.82rem; font-weight:600; color:#334155; }
+        .box select { display:block; width:100%; min-height:2.75rem; padding:.5rem .8rem; font:inherit; background:#fff; border:1px solid var(--line); border-radius:12px; }
+        .calnav { display:flex; justify-content:space-between; align-items:center; margin-bottom:.7rem; font-weight:700; text-transform:capitalize; }
+        .calnav button { width:2.3rem; height:2.3rem; color:var(--ink); background:var(--soft); border:1px solid var(--line); border-radius:12px; cursor:pointer; }
+        .calnav button:disabled { opacity:.35; cursor:not-allowed; }
+        .calgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:.3rem; text-align:center; }
+        .wd { padding:.3rem 0; font-size:.72rem; font-weight:700; color:var(--muted); }
+        .day { height:2.55rem; font:inherit; font-size:.9rem; font-weight:500; color:var(--ink); background:transparent; border:0; border-radius:12px; cursor:pointer; }
+        .day:hover:not(:disabled) { background:#EEF2FF; }
+        .day.today { box-shadow:inset 0 0 0 1.5px var(--blue); }
+        .day.sel { color:#fff; background:var(--navy); font-weight:700; }
+        .day:disabled { color:#B8C2D2; cursor:not-allowed; }
+        .day:focus-visible, .calnav button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+        .picked { margin-top:.75rem; font-size:.86rem; color:var(--muted); }
+        .qr { display:flex; flex-direction:column; align-items:center; gap:1rem; padding:1.25rem; text-align:center; background:var(--soft); border:1px solid var(--line); border-radius:18px; }
+        .qr img { width:11rem; height:11rem; padding:.5rem; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:16px; }
+        .qr p { max-width:24rem; font-size:.86rem; line-height:1.6; color:var(--muted); }
+        .sumcard { padding:1.4rem; background:#fff; border:1px solid var(--line); border-radius:24px; box-shadow:0 8px 24px rgba(15,23,42,.04); }
+        .sumcard h3 { margin-bottom:.6rem; font-size:1.02rem; font-weight:700; }
+        .sumcard .r { display:flex; justify-content:space-between; gap:1rem; padding:.7rem 0; font-size:.88rem; border-bottom:1px solid #EEF2F7; }
+        .sumcard .r span:first-child { color:var(--muted); }
+        .sumcard .r span:last-child { font-weight:600; text-align:right; }
+        .sumcard .tot { align-items:center; margin-top:1rem; padding:1rem 1.1rem; color:#fff; background:var(--navy); border:0; border-radius:16px; }
+        .sumcard .tot span:first-child { color:#A9B4CF; font-weight:500; }
+        #previewTotalHarga { font-size:1.6rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+        .cta { width:100%; margin-top:1rem; padding:1rem; display:flex; align-items:center; justify-content:center; gap:.55rem; font:inherit; font-weight:700; font-size:.95rem; color:#fff; background:var(--blue); border:0; border-radius:16px; cursor:pointer; transition:background .15s; }
+        .cta:hover { background:#244CCB; }
+        .cta:disabled { opacity:.7; cursor:wait; }
+        .cta:focus-visible, .btn2:focus-visible, .btn3:focus-visible, .btn-wa:focus-visible { outline:3px solid #9DB4F5; outline-offset:3px; }
+        .fine { margin-top:.8rem; font-size:.78rem; line-height:1.5; color:var(--muted); text-align:center; }
+        .foot { padding:1rem 1rem 2rem; text-align:center; font-size:.8rem; color:var(--muted); }
+        .modal { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:1rem; background:rgba(15,23,42,.6); }
+        .modal.hidden { display:none; }
+        .modal .sheet { width:100%; max-width:28rem; padding:1.6rem; background:#fff; border-radius:28px; box-shadow:0 24px 60px rgba(15,23,42,.3); }
+        .modal h3 { font-size:1.4rem; font-weight:800; letter-spacing:-.01em; }
+        .modal p { margin-top:.5rem; font-size:.9rem; line-height:1.6; color:var(--muted); }
+        .linkrow { display:flex; gap:.5rem; margin-top:1.1rem; }
+        .linkrow input { flex:1; min-width:0; padding:.65rem .85rem; font:inherit; font-size:.8rem; background:var(--soft); border:1px solid var(--line); border-radius:12px; }
+        .btn2 { padding:.65rem 1.1rem; font:inherit; font-weight:700; font-size:.88rem; color:#fff; background:var(--navy); border:0; border-radius:12px; cursor:pointer; }
+        .btn-wa { margin-top:1.1rem; width:100%; padding:.9rem 1rem; display:flex; align-items:center; justify-content:center; gap:.55rem; font-weight:700; color:#fff; background:#16803D; border-radius:16px; text-decoration:none; }
+        .btn3 { margin-top:.5rem; width:100%; padding:.75rem; font:inherit; font-weight:600; color:var(--muted); background:transparent; border:0; border-radius:14px; cursor:pointer; }
+        .btn3:hover { background:var(--soft); }
+        #toast { color:#fff; background:var(--navy); padding:.7rem 1rem; border-radius:14px; font-size:.85rem; font-weight:600; box-shadow:0 10px 30px rgba(15,23,42,.3); }
     </style>
 </head>
-<body class="text-slate-900 min-h-screen py-8 px-4 sm:px-6 flex items-center justify-center">
-    <div class="max-w-lg w-full bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 p-6 sm:p-10 space-y-8">
-        
-        <!-- Header Minimalist -->
-        <div class="text-center space-y-3">
-            <div class="w-14 h-14 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-lg font-bold tracking-widest mx-auto shadow-md shadow-slate-900/10">
-                VL
-            </div>
-            <div class="space-y-1">
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">VIVIDLENS GRADUATION</h1>
-                <p class="text-xs text-slate-400 font-medium tracking-wide uppercase">Secure Your Graduation Session</p>
-            </div>
+<body>
+<main class="page">
+    <header class="topcard">
+        <div class="logo"><i class="fa-solid fa-camera-retro"></i></div>
+        <div><b>VIVIDLENS</b><span>Graduation photography di Yogyakarta</span></div>
+    </header>
+    <section class="banner">
+        <div>
+            <h1>Booking sesi foto wisuda</h1>
+            <p>Isi empat langkah di bawah, lalu kirim lewat WhatsApp. Jadwal resmi setelah dikonfirmasi admin.</p>
         </div>
+        <span class="pill"><i class="fa-solid fa-wallet"></i> DP Rp100.000</span>
+    </section>
 
-        <!-- Form Utama -->
-        <div class="space-y-5">
-            
-            <!-- Nama Lengkap -->
-            <div class="space-y-1.5">
-                <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nama Lengkap</label>
-                <input type="text" id="clientNama" placeholder="Contoh: Sarah Anjani" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all">
-            </div>
-
-            <!-- Tanggal & Jam -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tanggal Sesi</label>
-                    <input type="date" id="clientTanggal" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all cursor-pointer">
-                </div>
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Jam Mulai</label>
-                    <input type="time" id="clientJamMulai" step="60" onchange="calculateDetails()" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all cursor-pointer">
-                </div>
-            </div>
-
-            <!-- Preview Estimasi Jadwal -->
-            <div class="p-3.5 bg-slate-900 text-white rounded-2xl flex justify-between items-center text-xs shadow-sm">
-                <span class="text-slate-400 font-medium">Estimasi Waktu Sesi:</span>
-                <span id="previewJamRange" class="font-bold font-mono tracking-wide text-amber-300">- Pilih Jam Mulai -</span>
-            </div>
-
-            <!-- Lokasi & Kampus -->
-            <div class="space-y-1.5">
-                <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Lokasi Pemotretan</label>
-                <input type="text" id="clientLokasi" placeholder="Contoh: Gedung Rektorat UGM / Kampus" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Asal Kampus</label>
-                    <input type="text" id="clientKampus" placeholder="Contoh: UGM / UNY / UMY" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all">
-                </div>
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">No. WhatsApp Aktif</label>
-                    <input type="tel" id="clientNoWa" placeholder="Contoh: 081234567890" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all">
-                </div>
-            </div>
-
-            <!-- Pilihan Paket -->
-            <div class="space-y-1.5">
-                <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pilih Paket Layanan</label>
-                <select id="clientPaket" onchange="onPaketChange()" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all cursor-pointer">
+    <div class="layout">
+    <div>
+        <section class="step">
+            <header><span class="chip c1"><i class="fa-solid fa-camera"></i></span><h2>Pilih paket</h2><small>Langkah 1 dari 4</small></header>
+            <div class="body">
+                <div class="f"><label for="clientPaket">Paket layanan</label>
+                <select id="clientPaket" onchange="onPaketChange()">
                     <optgroup label="✨ Personal Package">
                         <option value="Bronze">Bronze - Rp350k (60 Menit • 25 Foto)</option>
                         <option value="Silver" selected>Silver - Rp375k (60 Menit • 35 Foto)</option>
@@ -109,107 +126,155 @@
                     <optgroup label="🤍 Couple Package">
                         <option value="Couple Package">Couple Package (2 Orang) • Rp550k</option>
                     </optgroup>
-                </select>
-            </div>
-
-            <!-- Tambahan Orang (Grup) -->
-            <div id="additionalPersonBox" class="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-2 hidden">
-                <label class="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">Additional Person</label>
-                <div class="flex items-center justify-between">
-                    <span class="text-xs text-slate-500">Tambah orang dari kuota (+Rp100k/org):</span>
-                    <select id="clientAdditionalCount" onchange="calculateDetails()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none cursor-pointer">
-                        <option value="0" selected>0 Orang</option>
-                        <option value="1">+1 Orang (Rp100.000)</option>
-                        <option value="2">+2 Orang (Rp200.000)</option>
-                        <option value="3">+3 Orang (Rp300.000)</option>
-                        <option value="4">+4 Orang (Rp400.000)</option>
-                        <option value="5">+5 Orang (Rp500.000)</option>
+                </select></div>
+                <div id="additionalPersonBox" class="box hidden">
+                    <label for="clientAdditionalCount">Tambah orang di luar kuota paket (Rp100.000 per orang)</label>
+                    <select id="clientAdditionalCount" onchange="calculateDetails()">
+                        <option value="0" selected>Tanpa tambahan</option>
+                        <option value="1">Tambah 1 orang (Rp100.000)</option>
+                        <option value="2">Tambah 2 orang (Rp200.000)</option>
+                        <option value="3">Tambah 3 orang (Rp300.000)</option>
+                        <option value="4">Tambah 4 orang (Rp400.000)</option>
+                        <option value="5">Tambah 5 orang (Rp500.000)</option>
                     </select>
                 </div>
             </div>
+        </section>
 
-            <!-- Total Harga -->
-            <div class="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex justify-between items-center">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Investasi Sesi:</span>
-                <span id="previewTotalHarga" class="font-black text-slate-900 text-base font-mono">Rp375.000</span>
-            </div>
-
-            <!-- Info Tambahan Opsional -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Instagram / TikTok</label>
-                    <input type="text" id="clientIg" placeholder="@username" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all">
+        <section class="step">
+            <header><span class="chip c2"><i class="fa-solid fa-calendar-days"></i></span><h2>Tanggal dan jam</h2><small>Langkah 2 dari 4</small></header>
+            <div class="body">
+                <span class="lbl" id="calLabel">Tanggal sesi</span>
+                <input type="hidden" id="clientTanggal">
+                <div role="group" aria-labelledby="calLabel" style="max-width:22rem">
+                    <div class="calnav">
+                        <button type="button" id="calPrev" aria-label="Bulan sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span id="calTitle"></span>
+                        <button type="button" id="calNext" aria-label="Bulan berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="calgrid" id="calGrid"></div>
                 </div>
-                <div class="space-y-1.5">
-                    <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">MUA (Opsional)</label>
-                    <input type="text" id="clientMua" placeholder="Nama / @ig_mua" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all">
+                <p class="picked" id="calPicked">Belum ada tanggal dipilih.</p>
+                <div class="grid2" style="margin-top:1.25rem">
+                    <div class="f"><label for="clientJamMulai">Jam mulai</label>
+                        <input type="time" id="clientJamMulai" step="60" onchange="calculateDetails()"></div>
+                    <div class="f"><label for="clientLokasi">Lokasi pemotretan</label>
+                        <input type="text" id="clientLokasi" placeholder="Contoh: Gedung Rektorat UGM"></div>
                 </div>
             </div>
+        </section>
 
-            <div class="space-y-1.5">
-                <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Busana / Dress (Opsional)</label>
-                <input type="text" id="clientDress" placeholder="Contoh: Kebaya Navy / Kain Plisket" class="w-full px-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl font-medium outline-none focus:bg-white focus:border-slate-900 transition-all">
-            </div>
-
-            <!-- Instruksi Pembayaran DP -->
-            <div class="p-5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-4 text-center">
-                <div class="space-y-0.5">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Booking Fee</span>
-                    <h3 class="text-sm font-bold text-slate-900">Transfer DP Sebesar Rp100.000</h3>
+        <section class="step">
+            <header><span class="chip c3"><i class="fa-solid fa-user"></i></span><h2>Data diri</h2><small>Langkah 3 dari 4</small></header>
+            <div class="body">
+                <div class="f"><label for="clientNama">Nama lengkap</label>
+                    <input type="text" id="clientNama" placeholder="Contoh: Sarah Anjani" autocomplete="name"></div>
+                <div class="grid2">
+                    <div class="f"><label for="clientKampus">Asal kampus</label>
+                        <input type="text" id="clientKampus" placeholder="UGM, UNY, UMY"></div>
+                    <div class="f"><label for="clientNoWa">No. WhatsApp aktif</label>
+                        <input type="tel" id="clientNoWa" placeholder="081234567890" autocomplete="tel"></div>
                 </div>
-                <div class="bg-white p-3 rounded-2xl border border-slate-200 inline-block shadow-sm">
-                    <img src="qris.png" alt="QRIS VividLens" class="w-40 h-40 object-contain mx-auto rounded-xl">
+                <div class="f"><label for="clientIg">Instagram atau TikTok</label>
+                    <input type="text" id="clientIg" placeholder="@username"></div>
+                <div class="grid2">
+                    <div class="f"><label for="clientMua">MUA <span class="opt">(opsional)</span></label>
+                        <input type="text" id="clientMua" placeholder="Nama atau @ig_mua"></div>
+                    <div class="f"><label for="clientDress">Busana <span class="opt">(opsional)</span></label>
+                        <input type="text" id="clientDress" placeholder="Contoh: kebaya navy"></div>
                 </div>
-                <p class="text-[11px] text-slate-500 leading-relaxed px-2">
-                    Scan QRIS di atas untuk mengamankan jadwal Anda. DP bersifat non-refundable setelah jadwal dikonfirmasi.
-                </p>
             </div>
+        </section>
 
-            <!-- Tombol Aksi Utama -->
-            <button onclick="submitClientBooking()" id="btnSubmit" class="w-full py-4 bg-slate-900 hover:bg-black active:scale-[0.99] text-white font-bold text-xs uppercase tracking-widest rounded-2xl transition shadow-lg shadow-slate-900/15 flex items-center justify-center gap-2">
+        <section class="step">
+            <header><span class="chip c4"><i class="fa-solid fa-qrcode"></i></span><h2>Pembayaran DP</h2><small>Langkah 4 dari 4</small></header>
+            <div class="body">
+                <div class="qr">
+                    <img src="qris.png" alt="Kode QRIS VividLens untuk transfer DP">
+                    <p>Scan QRIS untuk membayar DP Rp100.000. DP tidak dapat dikembalikan setelah jadwal dikonfirmasi.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <aside>
+        <div class="sumcard" aria-live="polite">
+            <h3>Ringkasan booking</h3>
+            <div class="r"><span>Paket</span><span id="sumPaket">Silver</span></div>
+            <div class="r"><span>Tanggal</span><span id="sumTanggal">-</span></div>
+            <div class="r"><span>Waktu sesi</span><span id="previewJamRange">- Pilih Jam Mulai -</span></div>
+            <div class="r"><span>DP</span><span>Rp100.000</span></div>
+            <div class="r tot"><span>Total</span><span id="previewTotalHarga">Rp375.000</span></div>
+            <button onclick="submitClientBooking()" id="btnSubmit" class="cta">
                 <i class="fa-brands fa-whatsapp text-base"></i> Kirim Form & Konfirmasi WA
             </button>
+            <p class="fine">Data tersimpan, lalu WhatsApp admin terbuka dengan form yang sudah terisi.</p>
         </div>
+    </aside>
     </div>
+</main>
+<footer class="foot">VividLens Graduation Photography, Yogyakarta</footer>
 
-    <!-- MODAL SUKSES -->
-    <div id="modalSuccessBooking" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl shadow-inner">
-                <i class="fa-solid fa-check"></i>
-            </div>
-            <div class="space-y-1.5">
-                <h3 class="font-bold text-lg text-slate-900">Booking Berhasil Dikirim</h3>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                    Data Anda telah tercatat di sistem antrean kami. Silakan salin link pantau di bawah atau langsung lanjutkan konfirmasi ke WhatsApp admin.
-                </p>
-            </div>
-
-            <div class="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-2 text-left">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Link Pantau Tagihan Anda:</span>
-                <div class="flex items-center gap-2">
-                    <input type="text" id="clientPortalLink" readonly class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-mono text-[11px] text-slate-700 outline-none select-all shadow-xs" value="-">
-                    <button onclick="copyPortalLink()" class="px-4 py-2.5 bg-slate-900 hover:bg-black text-white font-bold text-xs rounded-xl transition active:scale-95 whitespace-nowrap shadow-sm">
-                        Salin
-                    </button>
-                </div>
-            </div>
-
-            <div class="space-y-2.5 pt-2">
-                <a id="btnRedirectWA" href="#" target="_blank" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider rounded-2xl shadow-md transition flex items-center justify-center gap-2">
-                    <i class="fa-brands fa-whatsapp text-sm"></i> Kirim Format ke WhatsApp Admin
-                </a>
-                <button onclick="closeSuccessModalAndReset()" class="w-full py-3 text-xs font-semibold text-slate-500 hover:bg-slate-100 rounded-2xl transition">
-                    Tutup
-                </button>
-            </div>
+<div id="modalSuccessBooking" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet">
+        <h3 id="modalTitle">Booking terkirim</h3>
+        <p>Datamu sudah tercatat. Simpan link pantau ini untuk melihat status tagihan, lalu lanjutkan konfirmasi ke WhatsApp admin.</p>
+        <div class="linkrow">
+            <input type="text" id="clientPortalLink" readonly value="-" aria-label="Link pantau tagihan">
+            <button onclick="copyPortalLink()" class="btn2">Salin</button>
         </div>
+        <a id="btnRedirectWA" href="#" target="_blank" rel="noopener" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim ke WhatsApp admin</a>
+        <button onclick="closeSuccessModalAndReset()" class="btn3">Tutup</button>
     </div>
+</div>
 
-    <!-- Toast -->
-    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 transition-all duration-300 translate-y-20 opacity-0 pointer-events-none z-50 text-xs font-medium">
-        <i class="fa-solid fa-check text-emerald-400"></i><span id="toastMsg">Berhasil!</span>
-    </div>
+<div id="toast" class="fixed bottom-6 right-6 flex items-center gap-2 transition-all duration-300 translate-y-20 opacity-0 pointer-events-none z-50">
+    <i class="fa-solid fa-check" style="color:#86EFAC"></i><span id="toastMsg">Berhasil!</span>
+</div>
+
+<script>
+(function () {
+    const input = document.getElementById('clientTanggal'), grid = document.getElementById('calGrid');
+    const title = document.getElementById('calTitle'), prev = document.getElementById('calPrev'), next = document.getElementById('calNext');
+    const pad = n => String(n).padStart(2, '0'), iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const startMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    let view = new Date(startMonth);
+    function summary() {
+        const sel = document.getElementById('clientPaket');
+        document.getElementById('sumPaket').textContent = sel.value;
+        let t = '-', p = 'Belum ada tanggal dipilih.';
+        if (input.value) {
+            const [y, m, d] = input.value.split('-').map(Number);
+            t = new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            p = 'Dipilih: ' + new Date(y, m - 1, d).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+        document.getElementById('sumTanggal').textContent = t;
+        document.getElementById('calPicked').textContent = p;
+    }
+    function render() {
+        title.textContent = view.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        prev.disabled = view <= startMonth;
+        const lead = (view.getDay() + 6) % 7, days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+        let h = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(w => `<span class="wd">${w}</span>`).join('');
+        for (let i = 0; i < lead; i++) h += '<span></span>';
+        for (let d = 1; d <= days; d++) {
+            const dt = new Date(view.getFullYear(), view.getMonth(), d), v = iso(dt);
+            h += `<button type="button" class="day${v === input.value ? ' sel' : ''}${v === iso(today) ? ' today' : ''}" data-v="${v}"${dt < today ? ' disabled' : ''}>${d}</button>`;
+        }
+        grid.innerHTML = h;
+    }
+    grid.addEventListener('click', e => {
+        const b = e.target.closest('.day');
+        if (!b || b.disabled) return;
+        input.value = b.dataset.v; render(); summary();
+    });
+    prev.addEventListener('click', () => { view.setMonth(view.getMonth() - 1); render(); });
+    next.addEventListener('click', () => { view.setMonth(view.getMonth() + 1); render(); });
+    document.getElementById('clientPaket').addEventListener('change', summary);
+    render(); summary();
+})();
+</script>
 
     <script>
         const SUPABASE_URL = "https://aizhweokxpxfrczqsuik.supabase.co";
