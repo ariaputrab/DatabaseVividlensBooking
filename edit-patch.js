@@ -35,7 +35,7 @@
         const payFg = document.getElementById('sectionPaymentFg');
         if (payFg && !document.getElementById('sectionEdit')) {
             payFg.insertAdjacentHTML('beforebegin', `
-                <div id="sectionEdit" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-4 hidden">
+                <div id="sectionEdit" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-6xl mx-auto space-y-4 hidden">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
                         <div>
                             <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
@@ -102,7 +102,7 @@
         const sheet = findSheetClientByName(c.nama);
         const belumLunas = sheet ? (sheet.payment || '').toUpperCase().trim() !== 'LUNAS' : false;
         const late = c.state === 'proses' && c.daysLeft !== null && c.daysLeft < 0;
-        const badge = (cls, txt) => `<span class="px-2 py-0.5 rounded text-[10px] font-bold inline-block ${cls}">${txt}</span>`;
+        const badge = (cls, txt) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${cls}"><span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>${txt}</span>`;
 
         let status, deadline = '<span class="text-slate-300">-</span>', actions;
 
@@ -174,7 +174,7 @@
         const badge = document.getElementById('badgeEditCount');
         const siapCount = items.filter(i => i.state === 'siap').length;
         if (badge) {
-            badge.textContent = siapCount;
+            badge.textContent = siapCount > 99 ? '99+' : siapCount;
             badge.classList.toggle('hidden', siapCount === 0);
         }
 
@@ -229,17 +229,29 @@
             body += '</tbody>';
         });
         if (!groups.length) {
-            body = '<tbody><tr><td colspan="5" class="p-8 text-center text-slate-400 text-xs italic">Tidak ada sesi pada minggu ini.</td></tr></tbody>';
+            body = `<tbody><tr><td colspan="5" class="py-12 text-center"><span class="text-sm font-bold text-slate-700 block">${filter === 'all' ? 'Tidak ada sesi pada minggu ini' : 'Tidak ada sesi dengan status ini pada minggu ini'}</span><span class="text-xs text-slate-400 block mt-1">Pakai tanda panah untuk melihat minggu lain.</span></td></tr></tbody>`;
         }
 
+        const wkKeys = [];
+        for (let i = 0; i < 7; i++) { const d = new Date(editWeekStart); d.setDate(d.getDate() + i); wkKeys.push(dateToISO(d)); }
+        const wk = items.filter(x => x.tanggal && wkKeys.includes(String(x.tanggal).slice(0, 10)));
+        const tile = (key, label, color) => {
+            const n = wk.filter(x => x.state === key).length;
+            const on = filter === key;
+            return `<button onclick="setEditFilter('${on ? 'all' : key}')" aria-pressed="${on}" class="text-left px-4 py-3 rounded-2xl border transition ${on ? 'border-slate-900 bg-white shadow-sm' : 'border-slate-200 bg-slate-50 hover:bg-white'}"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${label}</span><span class="text-xl font-extrabold ${color}">${n}</span></button>`;
+        };
+        const tiles = tile('siap', 'Siap diproses', 'text-amber-600') + tile('proses', 'Sedang diedit', 'text-blue-600') + tile('selesai', 'Selesai', 'text-emerald-600');
+        const isThisWeek = dateToISO(editWeekStart) === dateToISO(mondayOf(today));
+
         container.innerHTML = `
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">${tiles}</div>
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-3">
                     <button onclick="editWeekMove(-1)" aria-label="Minggu sebelumnya" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center justify-center transition text-slate-700"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                    <h2 class="text-sm sm:text-base font-bold text-slate-900">${rentang}</h2>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">${rentang}</h2>${isThisWeek ? '<span class="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full">Minggu ini</span>' : ''}
                     <button onclick="editWeekMove(1)" aria-label="Minggu berikutnya" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center justify-center transition text-slate-700"><i class="fa-solid fa-chevron-right text-xs"></i></button>
                 </div>
-                <button onclick="editWeekNow()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-xl transition">Minggu Ini</button>
+                ${isThisWeek ? '' : '<button onclick="editWeekNow()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-xl transition">Kembali ke minggu ini</button>'}
             </div>
             <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
                 <div class="overflow-x-auto touch-scroll">

@@ -23,6 +23,31 @@
         #pinGate .pin-err { height: 1.1rem; margin-top: .75rem; font-size: .75rem; color: #fb7185; }
         #pinGate .shake { animation: pinShake .35s; }
         @keyframes pinShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .tabbar { scrollbar-width: none; -ms-overflow-style: none; }
+        .tabbar::-webkit-scrollbar { display: none; }
+        .tabbar.fade-r { -webkit-mask-image: linear-gradient(90deg,#000 calc(100% - 32px),transparent); mask-image: linear-gradient(90deg,#000 calc(100% - 32px),transparent); }
+        .tabbar.fade-l { -webkit-mask-image: linear-gradient(90deg,transparent,#000 32px); mask-image: linear-gradient(90deg,transparent,#000 32px); }
+        .tabbar.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent); mask-image: linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent); }
+        /* Jadwal Sesi: 2 kolom di layar lebar, tombol dengan hirarki jelas */
+        #scheduleCardsContainer { display: grid; gap: .75rem; }
+        #scheduleCardsContainer > * { margin: 0 !important; }
+        #scheduleCardsContainer > .p-8 { grid-column: 1 / -1; }
+        @media (min-width: 1024px) { #scheduleCardsContainer { grid-template-columns: 1fr 1fr; } }
+        #scheduleCardsContainer [onclick^="setClientAsPaid"] { order: -2; }
+        #scheduleCardsContainer [onclick^="handleCreateDriveAndGallery"] { order: -1; }
+        #scheduleCardsContainer button[onclick^="openTagihanChat"],
+        #scheduleCardsContainer button[onclick^="openInvoiceModal"],
+        #scheduleCardsContainer button[onclick^="markFGSent"],
+        #paymentFgListContainer button[onclick^="openInvoiceModal"] { background:#fff; color:#334155; border:1px solid #E2E8F0; box-shadow:none; }
+        #scheduleCardsContainer button[onclick^="openTagihanChat"]:hover,
+        #scheduleCardsContainer button[onclick^="openInvoiceModal"]:hover,
+        #scheduleCardsContainer button[onclick^="markFGSent"]:hover,
+        #paymentFgListContainer button[onclick^="openInvoiceModal"]:hover { background:#F8FAFC; border-color:#CBD5E1; }
+        #scheduleCardsContainer button[onclick^="markFGSent"].bg-emerald-800 { background:#ECFDF5; color:#065F46; border-color:#A7F3D0; }
+        #scheduleCardsContainer a.bg-blue-700 { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; box-shadow:none; }
+        #scheduleCardsContainer a.bg-blue-700:hover { background:#DBEAFE; }
+        #scheduleCardsContainer button[onclick^="openEditQuotaModal"] { background:transparent; color:#64748B; }
+        #scheduleCardsContainer button[onclick^="openEditQuotaModal"]:hover { background:#F1F5F9; color:#0F172A; }
     </style>
     <script>
         (function () {
@@ -128,7 +153,7 @@
             </div>
 
             <!-- Tab Switcher -->
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto overflow-x-auto touch-scroll">
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto overflow-x-auto touch-scroll tabbar">
                 <button id="tabDashboardBtn" onclick="switchMode('dashboard')" class="flex-1 sm:flex-none py-2 px-3 bg-white text-slate-900 font-bold text-xs rounded-lg shadow-sm transition flex items-center justify-center gap-1.5 active:scale-95 whitespace-nowrap">
                     <i class="fa-solid fa-house text-[11px]"></i> Dashboard
                 </button>
@@ -282,7 +307,7 @@
         </div>
 
         <!-- TAB INBOX BOOKING APPROVAL -->
-        <div id="sectionApproval" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-4 hidden">
+        <div id="sectionApproval" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-6xl mx-auto space-y-4 hidden">
             <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
@@ -466,7 +491,7 @@
         </div>
 
         <!-- TAB TRACKER STATUS SELEKSI FOTO -->
-        <div id="sectionTracker" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-4 hidden">
+        <div id="sectionTracker" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-6xl mx-auto space-y-4 hidden">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
@@ -506,7 +531,7 @@
         </div>
 
         <!-- TAB PAYMENT & FEE FG HARIAN -->
-        <div id="sectionPaymentFg" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-4 hidden">
+        <div id="sectionPaymentFg" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-6xl mx-auto space-y-4 hidden">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
@@ -545,7 +570,7 @@
         </div>
 
         <!-- TAB JADWAL SESI -->
-        <div id="sectionTodaySchedule" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-3xl mx-auto space-y-4 hidden">
+        <div id="sectionTodaySchedule" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm max-w-6xl mx-auto space-y-4 hidden">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
                 <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto touch-scroll w-full sm:w-auto">
                     <button id="subTabYesterdayBtn" onclick="switchScheduleSubTab('yesterday')" class="py-1.5 px-3 text-slate-600 hover:text-slate-900 font-bold text-xs rounded-lg transition flex items-center gap-1 whitespace-nowrap">
@@ -1255,10 +1280,10 @@
 
             if (cachedPendingBookings.length === 0) {
                 container.innerHTML = `
-                    <div class="p-8 bg-slate-50 border border-slate-100 rounded-2xl text-center space-y-2">
-                        <i class="fa-regular fa-circle-check text-3xl text-emerald-500"></i>
-                        <p class="font-bold text-xs sm:text-sm text-slate-700">Tidak ada antrean booking pending</p>
-                        <p class="text-[11px] text-slate-400">Semua form masuk dari klien sudah di-acc.</p>
+                    <div class="py-10 px-6 bg-slate-50/70 border border-dashed border-slate-200 rounded-2xl text-center">
+                        <span class="w-11 h-11 mx-auto rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center text-lg"><i class="fa-solid fa-check"></i></span>
+                        <p class="font-bold text-sm text-slate-800 mt-3">Semua booking sudah diproses</p>
+                        <p class="text-xs text-slate-400 mt-1">Booking baru dari klien akan muncul di sini.</p>
                     </div>
                 `;
                 return;
@@ -1804,6 +1829,16 @@
                 const bersihStudio = parseInt(c.bersih) || (h - feeFG);
 
                 const isFgPaid = (c.statusFG || c.status_fg || '').toUpperCase().trim() === 'PAID';
+                const actionsHtml = `<div class="flex gap-2 flex-wrap shrink-0">
+                            ${!isLunas ? `
+                                <button onclick="setClientAsPaid('${c.nama.replace(/'/g, "\\'")}', '${c.sheetName || 'Sheet1'}', this)" class="py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1">
+                                    <i class="fa-solid fa-check"></i> Set Lunas
+                                </button>
+                            ` : ''}
+                            <button onclick="openInvoiceModal('${c.nama.replace(/'/g, "\\'")}', '${c.kampus || ''}', '${c.paket || ''}', '${h}', '${dp}', '${sisa}', '${c.tanggal || ''}', '${c.jam || ''}', '${(c.lokasi || '').replace(/'/g, "\\'")}', '${c.fg || ''}', ${isLunas})" class="py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1">
+                                <i class="fa-solid fa-file-invoice"></i> Invoice
+                            </button>
+                        </div>`;
 
                 return `
                     <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
@@ -1815,39 +1850,44 @@
                                     <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">FG: ${c.fg || 'Raihan'}</span>
                                 </div>
                                 <h4 class="font-bold text-sm sm:text-base text-slate-900 mt-1">${c.nama}</h4>
-                                <p class="text-xs text-slate-500">${c.kampus || 'Umum'} • Paket ${c.paket || 'Silver'} • Lokasi: <span class="text-slate-700 font-semibold">${c.lokasi || '-'}</span></p>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-graduation-cap text-slate-400 text-[10px]"></i>${c.kampus || 'Umum'}</span>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-regular fa-gem text-slate-400 text-[10px]"></i>Paket ${c.paket || 'Silver'}</span>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-location-dot text-rose-400 text-[10px]"></i>${c.lokasi || '-'}</span>
+                                </div>
                             </div>
+                            ${actionsHtml}
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-3 border-t border-slate-200">
                             <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
-                                <span class="text-[9px] font-bold uppercase text-slate-400 tracking-wider block">Pembayaran Klien</span>
+                                <span class="text-xs font-bold text-slate-800 block mb-1">Pembayaran klien</span>
                                 <div class="flex justify-between">
-                                    <span class="text-slate-500">Harga Paket:</span>
+                                    <span class="text-slate-500">Harga paket</span>
                                     <span class="font-semibold text-slate-800">${formatRupiah(h)}</span>
                                 </div>
                                 <div class="flex justify-between">
-                                    <span class="text-slate-500">Terbayar (DP):</span>
+                                    <span class="text-slate-500">DP terbayar</span>
                                     <span class="font-semibold text-emerald-600">${formatRupiah(dp)}</span>
                                 </div>
                                 <div class="flex justify-between pt-1 border-t border-slate-100 font-bold">
-                                    <span class="text-slate-700">Sisa Piutang:</span>
+                                    <span class="text-slate-700">Sisa piutang</span>
                                     <span class="${isLunas ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(sisa)}</span>
                                 </div>
                             </div>
 
                             <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
-                                <span class="text-[9px] font-bold uppercase text-amber-700 tracking-wider block">Fee Fotografer & Studio</span>
+                                <span class="text-xs font-bold text-slate-800 block mb-1">Fee fotografer dan studio</span>
                                 <div class="flex justify-between">
-                                    <span class="text-slate-500">Fee FG (${c.fg || 'FG'}):</span>
+                                    <span class="text-slate-500">Fee FG (${c.fg || 'FG'})</span>
                                     <span class="font-semibold text-amber-800">${formatRupiah(feeFG)}</span>
                                 </div>
                                 <div class="flex justify-between">
-                                    <span class="text-slate-500">Bersih Studio:</span>
+                                    <span class="text-slate-500">Bersih studio</span>
                                     <span class="font-semibold text-emerald-700">${formatRupiah(bersihStudio)}</span>
                                 </div>
                                 <div class="flex justify-between items-center pt-1 border-t border-slate-100">
-                                    <span class="font-bold text-slate-700">Status Vendor ke FG:</span>
+                                    <span class="font-bold text-slate-700">Status bayar ke FG</span>
                                     ${isFgPaid ? `
                                         <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded text-[10px]">PAID ✔</span>
                                     ` : `
@@ -1857,17 +1897,6 @@
                                     `}
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="flex gap-2 pt-1">
-                            ${!isLunas ? `
-                                <button onclick="setClientAsPaid('${c.nama.replace(/'/g, "\\'")}', '${c.sheetName || 'Sheet1'}', this)" class="py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1">
-                                    <i class="fa-solid fa-check"></i> Set Lunas
-                                </button>
-                            ` : ''}
-                            <button onclick="openInvoiceModal('${c.nama.replace(/'/g, "\\'")}', '${c.kampus || ''}', '${c.paket || ''}', '${h}', '${dp}', '${sisa}', '${c.tanggal || ''}', '${c.jam || ''}', '${(c.lokasi || '').replace(/'/g, "\\'")}', '${c.fg || ''}', ${isLunas})" class="py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1">
-                                <i class="fa-solid fa-file-invoice"></i> Invoice
-                            </button>
                         </div>
                     </div>
                 `;
@@ -2276,7 +2305,11 @@
                                           )
                                     }
                                 </div>
-                                <p class="text-xs text-slate-500 font-medium mt-0.5">${c.univ || 'Umum'} • Tanggal Sesi: ${c.tanggal || '-'} • Kuota: ${kuotaFoto} Foto</p>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-graduation-cap text-slate-400 text-[10px]"></i>${c.univ || 'Umum'}</span>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-regular fa-calendar text-slate-400 text-[10px]"></i>${fmtTglSesi(c.tanggal)}</span>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-regular fa-images text-slate-400 text-[10px]"></i>${kuotaFoto} foto</span>
+                                </div>
                             </div>
                             <div class="flex items-center gap-2 w-full sm:w-auto">
                                 <a href="${galeriLink}" target="_blank" class="flex-1 sm:flex-none text-xs bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-xl transition flex items-center justify-center gap-1">
@@ -2534,7 +2567,10 @@
                                 ${isFGSent ? '<span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md"><i class="fa-solid fa-check mr-1"></i> FG Dikonfirmasi</span>' : ''}
                             </div>
                             <h3 class="font-bold text-sm sm:text-base text-slate-900 mt-1.5">${c.nama}</h3>
-                            <p class="text-xs text-slate-500 font-semibold">${c.kampus || 'Umum'} • Paket ${c.paket || 'Silver'}</p>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-graduation-cap text-slate-400 text-[10px]"></i>${c.kampus || 'Umum'}</span>
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"><i class="fa-regular fa-gem text-slate-400 text-[10px]"></i>Paket ${c.paket || 'Silver'}</span>
+                            </div>
                         </div>
                         <span class="text-xs font-bold px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-xl flex items-center gap-1">
                             <i class="fa-solid fa-camera text-[10px]"></i> ${c.fg || 'Raihan'}
@@ -3251,5 +3287,22 @@
         });
     </script>
     <script src="edit-patch.js"></script>
+<script>
+/* Rapikan tampilan: format tanggal sesi + tab bar */
+function fmtTglSesi(t){
+    const m=String(t||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(!m) return t||'-';
+    return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+(function(){
+    const bar=document.querySelector('.tabbar'); if(!bar) return;
+    const upd=()=>{ bar.classList.toggle('fade-l',bar.scrollLeft>4); bar.classList.toggle('fade-r',bar.scrollLeft+bar.clientWidth<bar.scrollWidth-4); };
+    bar.addEventListener('scroll',upd,{passive:true});
+    window.addEventListener('resize',upd);
+    bar.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setTimeout(()=>b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}),0); });
+    new MutationObserver(upd).observe(bar,{childList:true});
+    upd(); setTimeout(upd,600);
+})();
+</script>
 </body>
 </html>
