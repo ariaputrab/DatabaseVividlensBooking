@@ -95,7 +95,8 @@
     <script>
         const sb = supabase.createClient(
             "https://aizhweokxpxfrczqsuik.supabase.co",
-            "sb_publishable_bEKjQ-KQvs3GZpH0eVaHbw_N0ssNYKp"
+            "sb_publishable_bEKjQ-KQvs3GZpH0eVaHbw_N0ssNYKp",
+            { auth: { storage: window.sessionStorage } } // tutup tab = logout
         );
         const LAST_KEY = 'vividlens_last_active';
         const IDLE_MS = 10 * 60 * 1000;
@@ -116,7 +117,7 @@
         // Kalau sesi masih valid dan belum idle, langsung masuk
         (async () => {
             try {
-                const last = parseInt(localStorage.getItem(LAST_KEY) || '0', 10);
+                const last = parseInt(sessionStorage.getItem(LAST_KEY) || '0', 10);
                 const { data } = await sb.auth.getUser();
                 if (data && data.user && Date.now() - last < IDLE_MS) location.replace('index.html');
             } catch (e) {}
@@ -142,7 +143,7 @@
                 setTimeout(() => { btn.disabled = false; btn.innerHTML = BTN_HTML; }, wait);
                 return;
             }
-            localStorage.setItem(LAST_KEY, String(Date.now()));
+            sessionStorage.setItem(LAST_KEY, String(Date.now()));
             location.replace('index.html');
         });
     </script>
