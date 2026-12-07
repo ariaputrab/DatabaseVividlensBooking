@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Login - VIVIDLENS Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -55,12 +56,12 @@
         <!-- Form Login -->
         <form id="loginForm" class="space-y-5">
             <div class="space-y-2">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 pl-1">Email / Username</label>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 pl-1">Email</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500">
                         <i class="fa-regular fa-envelope text-xs"></i>
                     </span>
-                    <input type="text" id="email" required 
+                    <input type="email" id="email" required autocomplete="username" 
                            class="w-full pl-11 pr-4 py-3.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl text-xs sm:text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition duration-200 placeholder:text-slate-600" 
                            placeholder="admin@vividlens.com">
                 </div>
@@ -72,7 +73,7 @@
                     <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500">
                         <i class="fa-regular fa-lock text-xs"></i>
                     </span>
-                    <input type="password" id="password" required 
+                    <input type="password" id="password" required autocomplete="current-password" 
                            class="w-full pl-11 pr-4 py-3.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl text-xs sm:text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition duration-200 placeholder:text-slate-600" 
                            placeholder="••••••••">
                 </div>
@@ -92,33 +93,57 @@
     </div>
 
     <script>
-        // Cek jika sudah pernah login sebelumnya lewat memori browser (localStorage)
-        if (localStorage.getItem('vividlens_logged_in') === 'true') {
-            window.location.href = '/index.html';
+        const sb = supabase.createClient(
+            "https://aizhweokxpxfrczqsuik.supabase.co",
+            "sb_publishable_bEKjQ-KQvs3GZpH0eVaHbw_N0ssNYKp"
+        );
+        const LAST_KEY = 'vividlens_last_active';
+        const IDLE_MS = 10 * 60 * 1000;
+        const errorBox = document.getElementById('errorBox');
+        const errorText = document.getElementById('errorText');
+        const btn = document.getElementById('submitBtn');
+        const BTN_HTML = btn.innerHTML;
+
+        function showError(msg) {
+            errorText.textContent = msg;
+            errorBox.classList.remove('hidden');
         }
 
-        document.getElementById('loginForm').addEventListener('submit', (e) => {
+        if (new URLSearchParams(location.search).get('reason') === 'idle') {
+            showError('Sesi berakhir karena tidak aktif 10 menit. Silakan login lagi.');
+        }
+
+        // Kalau sesi masih valid dan belum idle, langsung masuk
+        (async () => {
+            try {
+                const last = parseInt(localStorage.getItem(LAST_KEY) || '0', 10);
+                const { data } = await sb.auth.getUser();
+                if (data && data.user && Date.now() - last < IDLE_MS) location.replace('index.html');
+            } catch (e) {}
+        })();
+
+        let fails = 0;
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            errorBox.classList.add('hidden');
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
-            const errorBox = document.getElementById('errorBox');
-            const btn = document.getElementById('submitBtn');
 
-            // Efek loading tombol saat diklik
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Memeriksa...</span>';
 
-            setTimeout(() => {
-                // GIMMICK: Password valid diatur ke "vividlens2026"
-                if (password === 'vividlens2026' || (email === 'admin' && password === 'admin')) {
-                    localStorage.setItem('vividlens_logged_in', 'true');
-                    window.location.href = '/index.html';
-                } else {
-                    errorBox.classList.remove('hidden');
-                    btn.disabled = false;
-                    btn.innerHTML = '<span>Masuk ke Dasbor</span><i class="fa-solid fa-arrow-right-long text-xs"></i>';
-                }
-            }, 500); // Simulasi jeda setengah detik agar terasa profesional
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+                fails++;
+                // Pesan sengaja dibuat umum agar tidak membocorkan email mana yang terdaftar
+                showError('Email atau password salah.');
+                const wait = fails >= 5 ? 30000 : 0; // jeda tambahan di sisi tampilan (server Supabase juga rate-limit)
+                if (wait) { showError('Terlalu banyak percobaan. Coba lagi 30 detik lagi.'); fails = 0; }
+                setTimeout(() => { btn.disabled = false; btn.innerHTML = BTN_HTML; }, wait);
+                return;
+            }
+            localStorage.setItem(LAST_KEY, String(Date.now()));
+            location.replace('index.html');
         });
     </script>
 </body>
