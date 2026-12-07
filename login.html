@@ -2,95 +2,91 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Login - VIVIDLENS Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - VIVIDLENS Graduation Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        
-        body { 
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; 
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        /* Efek cahaya latar belakang sinematik */
-        .bg-glow {
-            position: absolute;
-            width: 350px;
-            height: 350px;
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15));
-            filter: blur(80px);
-            border-radius: 50%;
-            z-index: 0;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+        .animate-shake { animation: shake .35s; }
     </style>
 </head>
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+<body class="bg-slate-100 text-slate-900 min-h-screen flex items-center justify-center p-4">
 
-    <!-- Elemen Cahaya Estetik di Latar Belakang -->
-    <div class="bg-glow -top-20 -left-20"></div>
-    <div class="bg-glow -bottom-20 -right-20"></div>
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-sm p-6 sm:p-8 space-y-6">
 
-    <!-- Kotak Kartu Login Utama -->
-    <div class="w-full max-w-md bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 p-8 sm:p-10 rounded-[2.5rem] shadow-2xl relative z-10 space-y-7">
-        
-        <!-- Logo & Judul Studio -->
-        <div class="text-center space-y-3">
-            <div class="w-14 h-14 bg-gradient-to-tr from-blue-600 to-indigo-500 text-white rounded-2xl flex items-center justify-center mx-auto text-xl shadow-lg shadow-blue-500/20 border border-blue-400/20 transform hover:scale-105 transition duration-300">
-                <i class="fa-solid fa-camera-retro"></i>
+        <!-- Logo & judul -->
+        <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-lg flex-shrink-0">
+                <i class="fa-solid fa-camera"></i>
             </div>
-            <div class="space-y-1">
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">VIVIDLENS</h1>
-                <p class="text-xs font-medium text-slate-400 tracking-wide uppercase">Graduation & Portrait Portal</p>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight leading-tight">VIVIDLENS</h1>
+                <p class="text-xs font-medium text-slate-500">Graduation Portal</p>
             </div>
         </div>
 
-        <!-- Alert Pesan Error (Tersembunyi secara default) -->
-        <div id="errorBox" class="hidden p-3.5 bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs rounded-2xl flex items-center gap-3 animate-shake">
+        <!-- Banner selamat datang -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-1">
+            <h2 class="text-lg font-bold">Selamat datang! 👋</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Masuk untuk mengelola jadwal sesi, booking, dan keuangan studio VividLens.</p>
+        </div>
+
+        <!-- Pesan error -->
+        <div id="errorBox" class="hidden p-3.5 bg-rose-50 border border-rose-200 text-rose-600 text-xs rounded-2xl flex items-center gap-3 animate-shake">
             <i class="fa-solid fa-circle-exclamation text-sm flex-shrink-0"></i>
-            <span id="errorText">Email atau password salah!</span>
+            <span id="errorText">Email atau password salah.</span>
         </div>
 
-        <!-- Form Login -->
-        <form id="loginForm" class="space-y-5">
-            <div class="space-y-2">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 pl-1">Email</label>
+        <!-- Form -->
+        <form id="loginForm" class="space-y-4">
+            <div class="space-y-1.5">
+                <label for="email" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 pl-1">Email</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500">
-                        <i class="fa-regular fa-envelope text-xs"></i>
-                    </span>
-                    <input type="email" id="email" required autocomplete="username" 
-                           class="w-full pl-11 pr-4 py-3.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl text-xs sm:text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition duration-200 placeholder:text-slate-600" 
-                           placeholder="admin@vividlens.com">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-envelope text-xs"></i></span>
+                    <input type="email" id="email" required autocomplete="username"
+                           class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-900 outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition placeholder:text-slate-400"
+                           placeholder="nama@email.com">
                 </div>
             </div>
 
-            <div class="space-y-2">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 pl-1">Password</label>
+            <div class="space-y-1.5">
+                <label for="password" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 pl-1">Password</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500">
-                        <i class="fa-regular fa-lock text-xs"></i>
-                    </span>
-                    <input type="password" id="password" required autocomplete="current-password" 
-                           class="w-full pl-11 pr-4 py-3.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl text-xs sm:text-sm text-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition duration-200 placeholder:text-slate-600" 
-                           placeholder="••••••••">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-lock text-xs"></i></span>
+                    <input type="password" id="password" required autocomplete="current-password"
+                           class="w-full pl-11 pr-12 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-900 outline-none focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition placeholder:text-slate-400"
+                           placeholder="Masukkan password">
+                    <button type="button" id="togglePw" aria-label="Tampilkan password"
+                            class="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 hover:text-slate-700 transition">
+                        <i class="fa-solid fa-eye text-xs"></i>
+                    </button>
                 </div>
             </div>
 
-            <button type="submit" id="submitBtn" 
-                    class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] font-bold text-xs sm:text-sm rounded-2xl shadow-xl shadow-blue-600/25 transition duration-200 flex items-center justify-center gap-2 text-white">
+            <button type="submit" id="submitBtn"
+                    class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] disabled:opacity-60 font-bold text-sm rounded-2xl transition flex items-center justify-center gap-2 text-white">
                 <span>Masuk ke Dasbor</span>
-                <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
             </button>
         </form>
 
-        <!-- Footer Kecil -->
-        <div class="text-center pt-2 border-t border-slate-800/60">
-            <p class="text-[10px] text-slate-500 font-medium">Secure System • VividLens Yogyakarta</p>
+        <div class="text-center pt-4 border-t border-slate-100">
+            <p class="text-[11px] text-slate-400 font-medium">Secure System • VividLens Graduation</p>
         </div>
     </div>
+
+    <script>
+        document.getElementById('togglePw').addEventListener('click', function () {
+            const pw = document.getElementById('password');
+            const show = pw.type === 'password';
+            pw.type = show ? 'text' : 'password';
+            this.innerHTML = '<i class="fa-solid ' + (show ? 'fa-eye-slash' : 'fa-eye') + ' text-xs"></i>';
+        });
+    </script>
 
     <script>
         const sb = supabase.createClient(
